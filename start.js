@@ -5,7 +5,7 @@ let inputLang = 'auto';
 let outputLang = 'en';
 window.currentImageFile = null;
 
-// Translations object
+
 const translations = {
     en: { title: 'Promptly', summarization: 'Summarization', translation: 'Translation', prompt: 'Prompt', writer: 'Writer', rewriter: 'Rewriter', proofreader: 'Proofreader', placeholder: 'Enter your text here...', output: 'Your result will appear here...', voiceBtn: 'Voice input', attachBtn: 'Import files', searchBtn: 'Search', emptyInput: '⚠️ Please enter some text or use voice/upload.', processing: '🔍 Processing in' },
     zh: { title: 'Promptly', summarization: '摘要', translation: '翻译', prompt: '提示', writer: '写作', rewriter: '改写', proofreader: '校对', placeholder: '在此输入您的文字...', output: '您的结果将显示在这里...', voiceBtn: '语音输入', attachBtn: '导入文件', searchBtn: '搜索', emptyInput: '⚠️ 请输入一些文字或使用语音/上传。', processing: '🔍 正在处理' },
@@ -20,7 +20,7 @@ const translations = {
     pt: { title: 'Promptly', summarization: 'Resumo', translation: 'Tradução', prompt: 'Prompt', writer: 'Escritor', rewriter: 'Reescritor', proofreader: 'Revisor', placeholder: 'Digite seu texto aqui...', output: 'Seu resultado aparecerá aqui...', voiceBtn: 'Entrada de voz', attachBtn: 'Importar arquivos', searchBtn: 'Pesquisar', emptyInput: '⚠️ Por favor, insira algum texto ou use voz/upload.', processing: '🔍 Processando no modo' }
 };
 
-// it gonna help me to translate the whole page in desired Language
+
 function t(key) {
     const langSet = translations[selectedLanguage] || translations.en;
     return langSet[key] || translations.en[key] || key;
@@ -40,7 +40,7 @@ const el = {
   translationOptions: document.getElementById('translationOptions')
 };
 
-// ---------- Helper functions ----------
+
 async function typeWriterEffect(elNode, text, delay = 12) {
   elNode.textContent = '';
   for (let i = 0; i < text.length; i++) {
@@ -68,13 +68,13 @@ function updateLanguage(lang) {
   if (el.searchBtn) el.searchBtn.title = tObj.searchBtn;
 }
 
-// Language selector
+
 el.languageSelect?.addEventListener('change', (e) => {
   selectedLanguage = e.target.value;
   updateLanguage(selectedLanguage);
 });
 
-// Mode buttons
+
 el.modeButtons.forEach(btn => {
   btn.addEventListener('click', () => {
     el.modeButtons.forEach(b => b.classList.remove('active'));
@@ -88,7 +88,7 @@ el.modeButtons.forEach(btn => {
   });
 });
 
-// Translation language selectors
+
 el.inputLang?.addEventListener('change', e => inputLang = e.target.value);
 el.outputLang?.addEventListener('change', e => outputLang = e.target.value);
 
@@ -112,7 +112,7 @@ el.fileInput?.addEventListener('change', async (e) => {
   el.inputText.value = content.trim();
 });
 
-// ---------- Mode implementations ----------
+
 
 async function runPromptMode(text) {
   if (!('LanguageModel' in self)) {
@@ -129,7 +129,6 @@ async function runPromptMode(text) {
     setOutput('Downloading language model... This may take a few minutes.');
   }
   
-  // Check if we have an image attached for multimodal
   if (window.currentImageFile) {
     const session = await LanguageModel.create({
       systemPrompt: 'You are a helpful assistant that can analyze images and text.',
@@ -143,7 +142,7 @@ async function runPromptMode(text) {
     });
     const promptText = text || 'Describe what you see in this image in detail.';
     
-    // Create multimodal prompt with text and image
+    
     const result = await session.prompt([
       {
         role: 'user',
@@ -160,7 +159,7 @@ async function runPromptMode(text) {
   }
     
      else {
-    // Text-only mode
+   
     const session = await LanguageModel.create({
       systemPrompt: 'You are a helpful assistant.',
       monitor(m) {
@@ -336,7 +335,7 @@ async function runProofreaderMode(text) {
   return result;
 }
 
-// ---------- Main search function ----------
+
 async function searchQuery() {
   const text = el.inputText.value.trim();
   
@@ -386,20 +385,21 @@ async function searchQuery() {
   }
 }
 
-// Search button click handler
+
 el.searchBtn?.addEventListener('click', searchQuery);
 
-// Enter key to search
+
 el.inputText?.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && e.ctrlKey) {
     searchQuery();
   }
 });
 
-// Close popup
+
 window.closePopup = () => { 
   document.getElementById('overlay').style.display = 'none'; 
 };
 
-// Initialize
+
+
 updateLanguage(selectedLanguage);
