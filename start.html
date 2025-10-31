@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Promptly</title>
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            width: 900px;   /* Change from 1300px to 100vw */
+            height: 1250px;  /* Change from 800px to 100vh */
+            overflow: hidden;
+           
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999999;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .container {
+            margin: 0;
+            padding: 20px;
+            position:fixed;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            backdrop-filter: blur(5px);
+            border-radius: 24px;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.1);
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .close-btn:hover {
+            background: rgba(0, 0, 0, 0.2);
+            transform: rotate(90deg);
+        }
+
+        .close-btn::before,
+        .close-btn::after {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 2px;
+            background: black;
+        }
+
+        .close-btn::before {
+            transform: rotate(45deg);
+        }
+
+        .close-btn::after {
+            transform: rotate(-45deg);
+        }
+
+        .content {
+            padding: 20px 40px 40px 40px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        h1 {
+            font-size: 2em;
+            margin-bottom: 30px;
+            color: black;
+        }
+
+        .mode-selector {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .mode-btn {
+            background: rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            padding: 12px 20px;
+            color: black;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .mode-btn:hover {
+            background: rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .mode-btn.active {
+            background: rgba(0, 0, 0, 0.15);
+            border-color: rgba(0, 0, 0, 0.3);
+        }
+
+        .input-area {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px 50px 15px 15px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.02);
+            color: black;
+            font-size: 14px;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+
+        textarea::placeholder {
+            color: rgba(0, 0, 0, 0.4);
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: rgba(0, 0, 0, 0.3);
+        }
+
+        .input-icons {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            background: rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: black;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 165, 0, 0.2);
+            transform: scale(1.1);
+        }
+
+        .icon-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .search-btn {
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s ease;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .search-btn:hover {
+            background: rgba(0, 0, 0, 1);
+            transform: scale(1.05);
+        }
+
+        .search-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .output {
+            background: rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            min-height: 100px;
+            text-align: left;
+            white-space: pre-wrap;
+            color: black;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay" id="overlay">
+        <div class="container">
+            <button class="close-btn" onclick="closePopup()" title="Close"></button>
+            
+            <div class="content">
+                <h1 id="title">Promptly</h1>
+                
+                <div style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
+                    <select id="languageSelect" style="padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(0, 0, 0, 0.1); background: rgba(0, 0, 0, 0.02); cursor: pointer; font-size: 14px;">
+                        <option value="en">🇬🇧 English</option>
+                        <option value="zh">中文 Chinese</option>
+                        <option value="ja">日本語 Japanese</option>
+                        <option value="ru">Русский Russian</option>
+                        <option value="pl">Polski Polish</option>
+                        <option value="es">Español Spanish</option>
+                        <option value="fr">Français French</option>
+                        <option value="de">Deutsch German</option>
+                        <option value="ko">한국어 Korean</option>
+                        <option value="ar">العربية Arabic</option>
+                        <option value="pt">Português Portuguese</option>
+                    </select>
+                </div>
+                
+                <div class="mode-selector">
+                    <button class="mode-btn active" data-mode="summarization" data-translate="summarization">Summarization</button>
+                    <button class="mode-btn" data-mode="translation" data-translate="translation">Translation</button>
+                    <button class="mode-btn" data-mode="prompt" data-translate="prompt">Prompt</button>
+                    <button class="mode-btn" data-mode="writer" data-translate="writer">Writer</button>
+                    <button class="mode-btn" data-mode="rewriter" data-translate="rewriter">Rewriter</button>
+                    <button class="mode-btn" data-mode="proofreader" data-translate="proofreader">Proofreader</button>
+                </div>
+                <div id="translationOptions" style="display: none; margin-top: 10px;">
+                    <label for="inputLang" style="font-size: 13px;">Input:</label>
+                    <select id="inputLang">
+                        <option value="auto">Auto Detect</option>
+                        <option value="en">English</option>
+                        <option value="zh">Chinese</option>
+                        <option value="ja">Japanese</option>
+                        <option value="ru">Russian</option>
+                        <option value="pl">Polish</option>
+                        <option value="es">Spanish</option>
+                        <option value="fr">French</option>
+                        <option value="de">German</option>
+                        <option value="ko">Korean</option>
+                        <option value="ar">Arabic</option>
+                        <option value="pt">Portuguese</option>
+                    </select>
+
+                    <label for="outputLang" style="font-size: 13px; margin-left: 8px;">Output:</label>
+                    <select id="outputLang">
+                        <option value="en">English</option>
+                        <option value="zh">Chinese</option>
+                        <option value="ja">Japanese</option>
+                        <option value="ru">Russian</option>
+                        <option value="pl">Polish</option>
+                        <option value="es">Spanish</option>
+                        <option value="fr">French</option>
+                        <option value="de">German</option>
+                        <option value="ko">Korean</option>
+                        <option value="ar">Arabic</option>
+                        <option value="pt">Portuguese</option>
+                    </select>
+                </div>
+                <div class="input-area">
+                    <textarea id="inputText" data-translate-placeholder="placeholder"></textarea>
+                    <div class="input-icons">
+                       <!--<button class="icon-btn" id="voiceBtn" data-translate-title="voiceBtn">
+                            <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 3 5.47 6.91 5.83V20h-2v2h6v-2h-2v-1.03c3.9-.37 6.41-2.83 6.91-5.83.09-.6-.39-1.14-1-1.14z"/></svg>
+                       </button>--> 
+                        <button class="icon-btn" id="attachBtn" data-translate-title="attachBtn">
+                            <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 14h-3v3h-2v-3H8v-2h3v-3h2v3h3v2zm-3-7V3.5L18.5 9H13z"/></svg>
+                        </button>
+                    </div>
+                    <input type="file" id="fileInput" accept=".txt,.pdf,.doc,.docx,.jpg,.jpeg,.png,image/*" multiple>
+                </div>
+
+                <button class="search-btn" onclick="searchQuery()" data-translate-title="searchBtn">
+                    <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                </button>
+
+                <div id="output" class="output" data-translate="output">Your result will appear here...</div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="start.js"></script>
+</body>
+</html>

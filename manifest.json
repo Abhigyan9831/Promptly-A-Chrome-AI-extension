@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Promptly – A Personal assistant",
+  "description": "A Chrome-integrated AI assistant that uses Gemini Nano for accessibility, learning and writing help.",
+  "version": "2.0.0",
+  "permissions": ["tabs", "activeTab", "storage"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  
+  "action": {
+    "default_title": "Open Promptly ",
+    "default_icon": {
+      "1": "icon_1.jpeg"
+    
+    
+    }},
+    "icons": {
+    "1": "icon_1.jpeg"},
+  
+  "web_accessible_resources": [
+    {
+      "resources": ["start.html", "start.js", "styles/*"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
