@@ -82,6 +82,8 @@ Promptly uses Chrome’s experimental **on-device AI APIs**, such as:
 
 - Writer
 
+- Proofreader
+
 These APIs run locally (after download) for privacy and offline access.
 
 Note: These experimental APIs require Chrome Canary or Dev Channel with specific flags enabled (see setup below).
