@@ -154,7 +154,7 @@ Once enabled, the models will automatically download the first time you use them
 - Image and text input examples.
 - Explanation of APIs and tools used.
 
-YouTube : https://youtu.be/zagkeXzKwb0?si=AQAa2hQApqtQwt91
+YouTube : https://youtu.be/zagkeXzKwb0
 ## Technical Highlights
 
 - Modular structure for **future API** fallbacks and **OCR integration**.
